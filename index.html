@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Coogle Chrome</title>
+
+  <style>
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+
+
+    html, body {
+
+      height: 100%;
+
+      width: 100%;
+
+      overflow: hidden;
+
+      font-family: arial, sans-serif;
+
+      background: #ffffff;
+
+      color: #202124;
+
+      display: flex;
+
+      flex-direction: column;
+
+    }
+
+
+
+    /* =========================================================================
+
+       PERMANENT TOP APPLICATION BAR (Locked at top)
+
+       ========================================================================= */
+
+    .browser-header-frame {
+
+      flex-shrink: 0;
+
+      background: #dee1e6;
+
+      display: flex;
+
+      flex-direction: column;
+
+      z-index: 9999;
+
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+
+    }
+
+
+
+    .chrome-tab-bar {
+
+      padding: 8px 8px 0 8px;
+
+      display: flex;
+
+      align-items: flex-end;
+
+      gap: 4px;
+
+      user-select: none;
+
+      height: 40px;
+
+    }
+
+
+
+    .chrome-tab {
+
+      background: transparent;
+
+      color: #4a4a4a;
+
+      padding: 6px 12px 6px 16px;
+
+      border-radius: 8px 8px 0 0;
+
+      font-size: 12px;
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 8px;
+
+      min-width: 140px;
+
+      max-width: 200px;
+
+      cursor: pointer;
+
+      position: relative;
+
+      transition: background 0.15s;
+
+    }
+
+
+
+    .chrome-tab:hover {
+
+      background: rgba(255, 255, 255, 0.4);
+
+    }
+
+
+
+    .chrome-tab.active {
+
+      background: #ffffff;
+
+      color: #202124;
+
+      font-weight: 500;
+
+    }
+
+
+
+    .chrome-tab-title {
+
+      flex: 1;
+
+      white-space: nowrap;
+
+      overflow: hidden;
+
+      text-overflow: ellipsis;
+
+    }
+
+
+
+    .chrome-tab-close {
+
+      width: 16px;
+
+      height: 16px;
+
+      border-radius: 50%;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      font-size: 11px;
+
+      color: #5f6368;
+
+      transition: background 0.1s, color 0.1s;
+
+    }
+
+
+
+    .chrome-tab-close:hover {
+
+      background: #e8eaed;
+
+      color: #202124;
+
+    }
+
+
+
+    .new-tab-btn {
+
+      width: 28px;
+
+      height: 28px;
+
+      border-radius: 50%;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      cursor: pointer;
+
+      color: #5f6368;
+
+      margin-bottom: 2px;
+
+      font-size: 18px;
+
+      transition: background 0.15s;
+
+    }
+
+
+
+    .new-tab-btn:hover {
+
+      background: rgba(0, 0, 0, 0.06);
+
+      color: #202124;
+
+    }
+
+
+
+    /* URL Bar Container */
+
+    .chrome-omnibox-row {
+
+      background: #ffffff;
+
+      padding: 6px 10px;
+
+      display: flex;
+
+      align-items: center;
+
+      border-bottom: 1px solid #e0e2e5;
+
+      gap: 8px;
+
+    }
+
+
+
+    .nav-arrow-btn {
+
+      width: 28px;
+
+      height: 28px;
+
+      border-radius: 50%;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      color: #5f6368;
+
+      cursor: pointer;
+
+    }
+
+    .nav-arrow-btn:hover { background: #f1f3f4; }
+
+
+
+    .mock-url-bar {
+
+      flex: 1;
+
+      background: #f1f3f4;
+
+      border-radius: 30px;
+
+      height: 28px;
+
+      display: flex;
+
+      align-items: center;
+
+      padding: 0 16px;
+
+      font-size: 13px;
+
+      color: #5f6368;
+
+      overflow: hidden;
+
+      white-space: nowrap;
+
+      text-overflow: ellipsis;
+
+      user-select: none;
+
+    }
+
+
+
+    /* =========================================================================
+
+       DYNAMIC TAB CONTAINER PANELS
+
+       ========================================================================= */
+
+    #tabPanesContainer {
+
+      flex: 1;
+
+      position: relative;
+
+      width: 100%;
+
+      height: 100%;
+
+    }
+
+
+
+    .tab-content-pane {
+
+      display: none;
+
+      position: absolute;
+
+      top: 0; left: 0; width: 100%; height: 100%;
+
+      flex-direction: column;
+
+      overflow-y: auto;
+
+    }
+
+
+
+    .tab-content-pane.active {
+
+      display: flex;
+
+    }
+
+
+
+    /* Live Embedded iframe Viewport Layer styles */
+
+    .live-web-iframe {
+
+      display: none;
+
+      width: 100%;
+
+      flex: 1;
+
+      border: none;
+
+      background: #ffffff;
+
+    }
+
+    
+
+    /* Toggle viewport layers depending on status mode */
+
+    .site-view-mode .top-nav,
+
+    .site-view-mode .main,
+
+    .site-view-mode .footer {
+
+      display: none !important;
+
+    }
+
+    
+
+    .site-view-mode .live-web-iframe {
+
+      display: block;
+
+    }
+
+
+
+    /* Coogle Landing Page Navigation Elements */
+
+    .top-nav {
+
+      display: flex;
+
+      justify-content: flex-end;
+
+      align-items: center;
+
+      padding: 14px 24px;
+
+      gap: 18px;
+
+    }
+
+    .top-nav a {
+
+      font-size: 13px;
+
+      color: rgba(0,0,0,0.87);
+
+      text-decoration: none;
+
+    }
+
+    .top-nav a:hover { text-decoration: underline; }
+
+
+
+    .apps-container { position: relative; }
+
+    .nav-apps, .nav-profile {
+
+      width: 40px; height: 40px;
+
+      border-radius: 50%;
+
+      display: flex; align-items: center; justify-content: center;
+
+      cursor: pointer;
+
+      color: #5f6368;
+
+    }
+
+    .nav-apps:hover, .nav-profile:hover { background: #f1f3f4; }
+
+
+
+    .main {
+
+      flex: 1;
+
+      display: flex;
+
+      flex-direction: column;
+
+      align-items: center;
+
+      justify-content: center;
+
+      padding-bottom: 60px;
+
+    }
+
+
+
+    .search-row {
+
+      display: flex;
+
+      flex-direction: column;
+
+      align-items: center;
+
+      width: 100%;
+
+    }
+
+
+
+    /* SEARCH RESULTS SCREEN STYLE STATE */
+
+    .results-mode .top-nav {
+
+      border-bottom: 1px solid #eceff1;
+
+      justify-content: flex-start;
+
+      flex-direction: row-reverse;
+
+      padding: 8px 24px;
+
+    }
+
+    .results-mode .main {
+
+      justify-content: flex-start;
+
+      align-items: flex-start;
+
+      padding: 20px 0 40px 160px;
+
+    }
+
+    .results-mode .search-row {
+
+      flex-direction: row;
+
+      align-items: center;
+
+      max-width: 800px;
+
+      margin-bottom: 20px;
+
+    }
+
+    .results-mode .logo {
+
+      font-size: 24px;
+
+      margin-bottom: 0;
+
+      margin-right: 20px;
+
+      cursor: pointer;
+
+    }
+
+    .results-mode .search-buttons,
+
+    .results-mode .lang-section {
+
+      display: none;
+
+    }
+
+
+
+    /* Logo Text styling */
+
+    .logo {
+
+      font-size: 92px;
+
+      font-weight: 500;
+
+      letter-spacing: -2.5px;
+
+      font-family: 'Product Sans', arial, sans-serif;
+
+      margin-bottom: 28px;
+
+      user-select: none;
+
+    }
+
+    .c1 { color: #4285f4; } .c2 { color: #ea4335; } .c3 { color: #fbbc05; }
+
+    .c4 { color: #4285f4; } .c5 { color: #34a853; } .c6 { color: #ea4335; }
+
+
+
+    /* Search Elements Inputs */
+
+    .search-box-wrap {
+
+      position: relative;
+
+      width: 584px;
+
+      max-width: calc(100vw - 32px);
+
+    }
+
+    .search-box {
+
+      display: flex;
+
+      align-items: center;
+
+      background: #fff;
+
+      border: 1px solid #dfe1e5;
+
+      border-radius: 24px;
+
+      padding: 0 14px 0 18px;
+
+      height: 46px;
+
+    }
+
+    .search-box:hover, .search-box:focus-within {
+
+      box-shadow: 0 1px 6px rgba(32,33,36,0.28);
+
+      border-color: transparent;
+
+    }
+
+    .search-icon { color: #9aa0a6; margin-right: 10px; display: flex; }
+
+    .searchInput {
+
+      flex: 1;
+
+      border: none;
+
+      outline: none;
+
+      font-size: 16px;
+
+      color: #202124;
+
+      background: transparent;
+
+    }
+
+    .mic-icon { color: #4285f4; cursor: pointer; padding: 5px; display: flex; }
+
+
+
+    .search-buttons { display: flex; gap: 12px; margin-top: 29px; justify-content: center; }
+
+    .btn {
+
+      background: #f8f9fa; border: 1px solid #f8f9fa; border-radius: 4px;
+
+      color: #3c4043; font-size: 14px; padding: 0 16px; height: 36px; cursor: pointer;
+
+    }
+
+    .btn:hover { background: #f1f3f4; border-color: #dadce0; box-shadow: 0 1px 1px rgba(0,0,0,0.1); }
+
+
+
+    .lang-section { margin-top: 28px; font-size: 13px; color: #4d5156; }
+
+    .lang-section a { color: #1a0dab; text-decoration: none; margin-left: 7px; }
+
+    .lang-section a:hover { text-decoration: underline; }
+
+
+
+    /* SERP Link Cards styling */
+
+    .results-container { width: 100%; max-width: 652px; display: none; flex-direction: column; }
+
+    .results-mode .results-container { display: flex; }
+
+    .result-item { margin-bottom: 28px; }
+
+    .result-url { font-size: 14px; color: #202124; display: block; margin-bottom: 4px; }
+
+    .result-title { font-size: 20px; color: #1a0dab; text-decoration: none; display: inline-block; margin-bottom: 4px; cursor: pointer; }
+
+    .result-title:hover { text-decoration: underline; }
+
+    .result-snippet { font-size: 14px; color: #4d5156; line-height: 1.58; }
+
+    
+
+    .status-message { font-size: 15px; color: #202124; margin-top: 20px; }
+
+    .fallback-card { margin-top: 15px; padding: 16px; background: #f8f9fa; border: 1px solid #dadce0; border-radius: 8px; }
+
+
+
+    /* Footer structure layout */
+
+    .footer { background: #f2f2f2; border-top: 1px solid #e4e4e4; margin-top: auto; }
+
+    .footer-row { display: flex; align-items: center; padding: 14px 24px; font-size: 14px; color: #70757a; flex-wrap: wrap; }
+
+    .footer-row a { color: #70757a; text-decoration: none; margin-right: 30px; }
+
+    .footer-row a:hover { text-decoration: underline; }
+
+    .spacer { flex: 1; }
+
+
+
+    /* Grid layout panel window context controls */
+
+    .apps-grid {
+
+      position: absolute; top: 45px; right: 0; background: white; border: 1px solid #dadce0;
+
+      border-radius: 12px; padding: 20px; width: 300px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+
+      display: none; grid-template-columns: repeat(3, 1fr); gap: 16px; z-index: 1000;
+
+    }
+
+    .apps-grid.show { display: grid; }
+
+    .app-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #202124; font-size: 13px; cursor: pointer; }
+
+    .app-item:hover { color: #1a73e8; }
+
+
+
+    @media (max-width: 768px) {
+
+      .results-mode .main { padding: 20px 16px; }
+
+      .results-mode .search-row { flex-direction: column; gap: 15px; }
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+
+
+  <div class="browser-header-frame">
+
+    <div class="chrome-tab-bar" id="tabBar">
+
+      <div class="new-tab-btn" onclick="createNewTab()">+</div>
+
+    </div>
+
+    
+
+    <div class="chrome-omnibox-row">
+
+      <div class="nav-arrow-btn" style="transform: rotate(180deg);" title="Back" onclick="goBackToSearch()">➔</div>
+
+      <div class="nav-arrow-btn" title="Forward">➔</div>
+
+      <div class="nav-arrow-btn" title="Reload" onclick="reloadCurrentTab()">↻</div>
+
+      <div class="mock-url-bar" id="omniboxAddress">coogle://newtab</div>
+
+    </div>
+
+  </div>
+
+
+
+  <div id="tabPanesContainer"></div>
+
+
+
+  <script>
+
+    let tabs = [];
+
+    let activeTabId = null;
+
+
+
+    function createNewTab() {
+
+      const tabId = 'tab_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+
+      
+
+      const tabObject = {
+
+        id: tabId,
+
+        title: 'New Tab',
+
+        urlPath: 'coogle://newtab',
+
+        displayMode: 'home' // 'home', 'results', 'website'
+
+      };
+
+
+
+      tabs.push(tabObject);
+
+      
+
+      const paneHTML = `
+
+        <div class="tab-content-pane" id="pane_${tabId}">
+
+          <nav class="top-nav">
+
+            <div class="nav-profile" title="Account">
+
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+
+                <path d="M12 2C9.24 2 7 4.24 7 7C7 9.76 9.24 12 12 12C14.76 12 17 9.76 17 7C17 4.24 14.76 2 12 2ZM12 13C8.69 13 4 14.69 4 18V20H20V18C20 14.69 15.31 13 12 13Z"/>
+
+              </svg>
+
+            </div>
+
+            <div class="apps-container">
+
+              <div class="nav-apps" onclick="toggleAppsMenu(event, '${tabId}')" title="Coogle apps">
+
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+
+                  <circle cx="6" cy="6" r="2.2"/><circle cx="12" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/>
+
+                  <circle cx="6" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="18" cy="12" r="2.2"/>
+
+                  <circle cx="6" cy="18" r="2.2"/><circle cx="12" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/>
+
+                </svg>
+
+              </div>
+
+              <div class="apps-grid" id="appsGrid_${tabId}">
+
+                <div onclick="loadLiveUrl('${tabId}', 'Google Drive', 'https://drive.google.com')" class="app-item">Drive</div>
+
+                <div onclick="loadLiveUrl('${tabId}', 'YouTube', 'https://www.youtube.com/embed')" class="app-item">YouTube</div>
+
+                <div onclick="loadLiveUrl('${tabId}', 'Coogle Maps', 'https://maps.google.com/maps?output=embed')" class="app-item">Maps</div>
+
+                <div onclick="loadLiveUrl('${tabId}', 'Play Store', 'https://play.google.com')" class="app-item">Play</div>
+
+              </div>
+
+            </div>
+
+          </nav>
+
+
+
+          <main class="main">
+
+            <div class="search-row">
+
+              <div class="logo" onclick="resetToHome('${tabId}')">
+
+                <span class="c1">C</span><span class="c2">o</span><span class="c3">o</span><span class="c4">g</span><span class="c5">l</span><span class="c6">e</span>
+
+              </div>
+
+
+
+              <div class="search-box-wrap">
+
+                <div class="search-box">
+
+                  <span class="search-icon">
+
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+
+                      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+
+                    </svg>
+
+                  </span>
+
+                  <input id="input_${tabId}" class="searchInput" type="text" autofocus autocomplete="off" spellcheck="false" placeholder="Search Coogle or type a URL" onkeydown="handleEnterKey(event, '${tabId}')">
+
+                  <span class="mic-icon" onclick="activateVoice('${tabId}')" title="Search by voice">
+
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="#4285f4">
+
+                      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+
+                      <path d="M12 19v3"/>
+
+                    </svg>
+
+                  </span>
+
+                </div>
+
+              </div>
+
+            </div>
+
+
+
+            <div class="search-buttons">
+
+              <button class="btn" onclick="executeSearch('${tabId}')">Coogle Search</button>
+
+              <button class="btn" onclick="feelingLucky('${tabId}')">I'm Feeling Lucky</button>
+
+            </div>
+
+
+
+            <div class="lang-section">
+
+              Coogle offered in: 
+
+              <a href="#" onclick="setSearchValue('${tabId}', 'हिन्दी')">हिन्दी</a> 
+
+              <a href="#" onclick="setSearchValue('${tabId}', 'বাংলা')">বাংলা</a> 
+
+              <a href="#" onclick="setSearchValue('${tabId}', 'తెలుగు')">తెలుగు</a> 
+
+              <a href="#" onclick="setSearchValue('${tabId}', 'मराठी')">मराठी</a>
+
+            </div>
+
+
+
+            <div class="results-container" id="results_${tabId}"></div>
+
+          </main>
+
+
+
+          <iframe class="live-web-iframe" id="iframe_${tabId}" src="about:blank"></iframe>
+
+
+
+          <footer class="footer">
+
+            <div class="footer-row">
+
+              <span>India</span>
+
+              <div class="spacer"></div>
+
+            </div>
+
+            <div class="footer-row">
+
+              <a href="#">About</a> <a href="#">Advertising</a> <a href="#">Business</a> <a href="#">How Search works</a>
+
+              <div class="spacer"></div>
+
+              <a href="#">Privacy</a> <a href="#">Terms</a> <a href="#">Settings</a>
+
+            </div>
+
+          </footer>
+
+        </div>
+
+      `;
+
+      
+
+      document.getElementById('tabPanesContainer').insertAdjacentHTML('beforeend', paneHTML);
+
+      switchTab(tabId);
+
+    }
+
+
+
+    function renderTabBar() {
+
+      const tabBar = document.getElementById('tabBar');
+
+      const activeTabs = tabBar.querySelectorAll('.chrome-tab');
+
+      activeTabs.forEach(t => t.remove());
+
+
+
+      tabs.forEach(tab => {
+
+        const tabEl = document.createElement('div');
+
+        tabEl.className = `chrome-tab ${tab.id === activeTabId ? 'active' : ''}`;
+
+        tabEl.setAttribute('onclick', `switchTab('${tab.id}')`);
+
+        
+
+        tabEl.innerHTML = `
+
+          <span class="chrome-tab-title" id="titleSpan_${tab.id}">${tab.title}</span>
+
+          <span class="chrome-tab-close" onclick="closeTab(event, '${tab.id}')">✕</span>
+
+        `;
+
+        
+
+        tabBar.insertBefore(tabEl, tabBar.querySelector('.new-tab-btn'));
+
+      });
+
+      
+
+      const currentActiveTab = tabs.find(t => t.id === activeTabId);
+
+      if(currentActiveTab) {
+
+        document.getElementById('omniboxAddress').innerText = currentActiveTab.urlPath;
+
+      }
+
+    }
+
+
+
+    function switchTab(tabId) {
+
+      activeTabId = tabId;
+
+      renderTabBar();
+
+
+
+      document.querySelectorAll('.tab-content-pane').forEach(pane => {
+
+        pane.classList.remove('active');
+
+      });
+
+      
+
+      const activePane = document.getElementById(`pane_${tabId}`);
+
+      if (activePane) {
+
+        activePane.classList.add('active');
+
+        const inputField = document.getElementById(`input_${tabId}`);
+
+        if(inputField && tabs.find(t => t.id === tabId).displayMode !== 'website') inputField.focus();
+
+      }
+
+    }
+
+
+
+    function closeTab(event, tabId) {
+
+      event.stopPropagation();
+
+      const index = tabs.findIndex(t => t.id === tabId);
+
+      if (index === -1) return;
+
+
+
+      document.getElementById(`pane_${tabId}`).remove();
+
+      tabs.splice(index, 1);
+
+
+
+      if (tabs.length === 0) {
+
+        createNewTab();
+
+        return;
+
+      }
+
+
+
+      if (activeTabId === tabId) {
+
+        const nextActiveIndex = index === 0 ? 0 : index - 1;
+
+        switchTab(tabs[nextActiveIndex].id);
+
+      } else {
+
+        renderTabBar();
+
+      }
+
+    }
+
+
+
+    /* =========================================================================
+
+       LIVE EMBEDDED IFRAME INJECTION ENGINE
+
+       ========================================================================= */
+
+    function loadLiveUrl(tabId, name, url) {
+
+      const pane = document.getElementById(`pane_${tabId}`);
+
+      const iframe = document.getElementById(`iframe_${tabId}`);
+
+      const tab = tabs.find(t => t.id === tabId);
+
+
+
+      if (tab) {
+
+        tab.title = name;
+
+        tab.urlPath = url;
+
+        tab.displayMode = 'website';
+
+      }
+
+
+
+      pane.className = "tab-content-pane active site-view-mode";
+
+      iframe.src = url;
+
+      
+
+      renderTabBar();
+
+    }
+
+
+
+    function goBackToSearch() {
+
+      const tab = tabs.find(t => t.id === activeTabId);
+
+      if (!tab || tab.displayMode === 'home') return;
+
+
+
+      const pane = document.getElementById(`pane_${activeTabId}`);
+
+      const iframe = document.getElementById(`iframe_${activeTabId}`);
+
+      
+
+      if (tab.displayMode === 'website') {
+
+        iframe.src = "about:blank"; // unload the frame window viewport
+
+        pane.className = "tab-content-pane active results-mode";
+
+        tab.displayMode = 'results';
+
+        
+
+        const inputField = document.getElementById(`input_${activeTabId}`);
+
+        tab.title = inputField.value.trim() || 'Search';
+
+        tab.urlPath = `https://www.coogle.com/search?q=${encodeURIComponent(inputField.value.trim())}`;
+
+      } else if (tab.displayMode === 'results') {
+
+        resetToHome(activeTabId);
+
+      }
+
+      renderTabBar();
+
+    }
+
+
+
+    function reloadCurrentTab() {
+
+      const tab = tabs.find(t => t.id === activeTabId);
+
+      if (!tab) return;
+
+      if (tab.displayMode === 'results') {
+
+        executeSearch(activeTabId);
+
+      } else if (tab.displayMode === 'website') {
+
+        const iframe = document.getElementById(`iframe_${activeTabId}`);
+
+        iframe.src = iframe.src;
+
+      } else if (tab.displayMode === 'home') {
+
+        resetToHome(activeTabId);
+
+      }
+
+    }
+
+
+
+    function setSearchValue(tabId, val) {
+
+      const input = document.getElementById(`input_${tabId}`);
+
+      input.value = val;
+
+      input.focus();
+
+    }
+
+
+
+    function resetToHome(tabId) {
+
+      const pane = document.getElementById(`pane_${tabId}`);
+
+      const results = document.getElementById(`results_${tabId}`);
+
+      const input = document.getElementById(`input_${tabId}`);
+
+      const iframe = document.getElementById(`iframe_${tabId}`);
+
+      const tab = tabs.find(t => t.id === tabId);
+
+      
+
+      pane.className = "tab-content-pane active";
+
+      results.innerHTML = "";
+
+      input.value = "";
+
+      iframe.src = "about:blank";
+
+      
+
+      if (tab) {
+
+        tab.title = 'New Tab';
+
+        tab.urlPath = 'coogle://newtab';
+
+        tab.displayMode = 'home';
+
+      }
+
+      renderTabBar();
+
+      pane.scrollTo(0,0);
+
+    }
+
+
+
+    function handleEnterKey(e, tabId) {
+
+      if (e.key === 'Enter') {
+
+        const val = document.getElementById(`input_${tabId}`).value.trim();
+
+        // If user explicitly writes out an active web address inside input, attempt live routing directly
+
+        if(val.startsWith('http://') || val.startsWith('https://') || val.includes('.com') || val.includes('.org')) {
+
+          let secureUrl = val;
+
+          if(!val.startsWith('http')) secureUrl = 'https://' + val;
+
+          loadLiveUrl(tabId, val, secureUrl);
+
+        } else {
+
+          executeSearch(tabId);
+
+        }
+
+      }
+
+    }
+
+
+
+    function toggleAppsMenu(e, tabId) {
+
+      e.stopPropagation();
+
+      document.getElementById(`appsGrid_${tabId}`).classList.toggle('show');
+
+    }
+
+
+
+    document.addEventListener('click', () => {
+
+      document.querySelectorAll('.apps-grid').forEach(grid => grid.classList.remove('show'));
+
+    });
+
+
+
+    function executeSearch(tabId) {
+
+      const inputField = document.getElementById(`input_${tabId}`);
+
+      let query = inputField.value.trim();
+
+      if (!query) return;
+
+
+
+      const pane = document.getElementById(`pane_${tabId}`);
+
+      const resultsContainer = document.getElementById(`results_${tabId}`);
+
+
+
+      pane.className = "tab-content-pane active results-mode";
+
+      resultsContainer.innerHTML = `<div class="status-message">Searching the whole web...</div>`;
+
+
+
+      const tab = tabs.find(t => t.id === tabId);
+
+      if (tab) {
+
+        tab.title = query;
+
+        tab.urlPath = `https://www.coogle.com/search?q=${encodeURIComponent(query)}`;
+
+        tab.displayMode = 'results';
+
+        renderTabBar();
+
+      }
+
+
+
+      const commonSites = ['youtube', 'facebook', 'google', 'wikipedia', 'twitter', 'instagram', 'linkedin', 'github'];
+
+      if (commonSites.includes(query.toLowerCase())) {
+
+        query = query + '.com';
+
+      }
+
+
+
+      const oldScript = document.getElementById(`script_${tabId}`);
+
+      if (oldScript) oldScript.remove();
+
+
+
+      const globalCallbackName = `callback_${tabId}`;
+
+      window[globalCallbackName] = function(data) {
+
+        renderTabSpecificResults(data, tabId, inputField.value.trim());
+
+        delete window[globalCallbackName];
+
+      };
+
+
+
+      const script = document.createElement('script');
+
+      script.id = `script_${tabId}`;
+
+      script.src = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&callback=${globalCallbackName}`;
+
+      document.body.appendChild(script);
+
+      
+
+      pane.scrollTo(0,0);
+
+    }
+
+
+
+    function renderTabSpecificResults(data, tabId, rawInput) {
+
+      const container = document.getElementById(`results_${tabId}`);
+
+      container.innerHTML = "";
+
+      let items = [];
+
+
+
+      if (data.AbstractURL) {
+
+        items.push({
+
+          title: data.Heading || rawInput,
+
+          url: data.AbstractURL,
+
+          snippet: data.AbstractText || "Launch real live domain view panels directly inside this context."
+
+        });
+
+      }
+
+
+
+      if (data.RelatedTopics && data.RelatedTopics.length > 0) {
+
+        data.RelatedTopics.forEach(topic => {
+
+          if (topic.FirstURL && topic.Text) {
+
+            const splitIndex = topic.Text.indexOf('-');
+
+            const title = splitIndex > 0 ? topic.Text.substring(0, splitIndex).trim() : topic.Text;
+
+            const snippet = splitIndex > 0 ? topic.Text.substring(splitIndex + 1).trim() : topic.Text;
+
+
+
+            items.push({
+
+              title: title,
+
+              url: topic.FirstURL,
+
+              snippet: snippet
+
+            });
+
+          }
+
+        });
+
+      }
+
+
+
+      if (items.length > 0) {
+
+        items.forEach(item => {
+
+          const resultDiv = document.createElement('div');
+
+          resultDiv.className = 'result-item';
+
+          
+
+          // Clean quotes to avoid script interruptions
+
+          const safeTitle = item.title.replace(/'/g, "\\'");
+
+          
+
+          resultDiv.innerHTML = `
+
+            <span class="result-url">${item.url}</span>
+
+            <div onclick="loadLiveUrl('${tabId}', '${safeTitle}', '${item.url}')" class="result-title">${item.title}</div>
+
+            <p class="result-snippet">${item.snippet}</p>
+
+          `;
+
+          container.appendChild(resultDiv);
+
+        });
+
+      } else {
+
+        container.innerHTML = `
+
+          <div class="status-message">
+
+            No local index records match your query. Try terms like "Python", "w3schools", or "NLP".
+
+            <div class="fallback-card">
+
+              <span class="result-url">https://www.google.com/search?q=${rawInput}</span>
+
+              <br>
+
+              <div onclick="loadLiveUrl('${tabId}', 'Google Search', 'https://www.google.com/search?igu=1&q=${encodeURIComponent(rawInput)}')" class="result-title" style="font-size: 18px;">
+
+                Open live Google search frame for "${rawInput}" ➔
+
+              </div>
+
+            </div>
+
+          </div>`;
+
+      }
+
+    }
+
+
+
+    function feelingLucky(tabId) {
+
+      const query = document.getElementById(`input_${tabId}`).value.trim();
+
+      if (!query) {
+
+        loadLiveUrl(tabId, 'Google Doodles', 'https://www.google.com/doodles');
+
+        return;
+
+      }
+
+      loadLiveUrl(tabId, query, `https://www.google.com/search?igu=1&q=${encodeURIComponent(query)}`);
+
+    }
+
+
+
+    function activateVoice(tabId) {
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRecognition) return;
+
+      
+
+      const recognition = new SpeechRecognition();
+
+      const input = document.getElementById(`input_${tabId}`);
+
+      
+
+      recognition.continuous = false;
+
+      recognition.lang = 'en-US';
+
+      recognition.start();
+
+      input.placeholder = "Listening...";
+
+
+
+      recognition.onresult = (event) => {
+
+        input.value = event.results[0][0].transcript;
+
+        executeSearch(tabId);
+
+      };
+
+    }
+
+
+
+    window.onload = () => {
+
+      createNewTab();
+
+    };
+
+  </script>
+
+</body>
+
+</html>
